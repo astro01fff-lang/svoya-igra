@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Новогодняя своя игра</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--chip:#0f1113;--chip2:#191c1f;--line:#2a2e33;--ink:#fff;--mute:#a8abb7;--soft:#e7ecf0;--hot:#ff6a13}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 22px 0 28px;border:0;border-radius:12px;background:#fff;color:#000;font-weight:600;font-size:19px}
+.btn:hover{background:var(--soft)}
+.btn.dark{background:var(--chip2);color:#fff;border:1px solid var(--line)}
+.btn.dark:hover{background:#24282c}
+.icon{width:52px;height:52px;padding:0;justify-content:center;border-radius:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#snow i{position:absolute;top:-12px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.35;animation:fall linear infinite}
+#snow b{position:absolute;top:-24px;color:#fff;opacity:.35;line-height:1;animation:fall linear infinite}
+.bgdeco{position:fixed;left:0;right:0;z-index:0;pointer-events:none}
+.garland{top:0;height:26px;opacity:.8;background:
+ radial-gradient(circle at 50% 62%,#ff6a13 0 5px,rgba(255,106,19,.35) 6px,transparent 12px) 0 0/160px 26px repeat-x,
+ radial-gradient(circle at 50% 62%,#fff 0 5px,rgba(255,255,255,.3) 6px,transparent 12px) 40px 0/160px 26px repeat-x,
+ radial-gradient(circle at 50% 62%,#e5484d 0 5px,rgba(229,72,77,.35) 6px,transparent 12px) 80px 0/160px 26px repeat-x,
+ radial-gradient(circle at 50% 62%,#3fb950 0 5px,rgba(63,185,80,.35) 6px,transparent 12px) 120px 0/160px 26px repeat-x,
+ linear-gradient(#2a2e33,#2a2e33) 0 8px/100% 2px no-repeat}
+.ground{bottom:0;height:clamp(110px,18vh,190px);opacity:.5}
+.ground svg{width:100%;height:100%;display:block}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0)}}
+.app{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;padding:clamp(14px,2.4vw,32px)}
+@media(min-width:761px){.app{height:100vh;height:100dvh;min-height:0;padding-top:clamp(14px,2vh,32px);padding-bottom:clamp(10px,1.4vh,24px)}#boardView{flex:1;min-height:0;display:flex;flex-direction:column}#board{min-height:0;grid-auto-rows:minmax(0,1fr)}#board .theme{min-height:0;padding-top:4px;padding-bottom:4px;font-size:clamp(13px,min(1.35vw,2.1vh),20px)}#board .cell{font-size:clamp(16px,min(2.4vw,4.2vh),38px)}.top{margin-bottom:clamp(10px,1.6vh,24px)}.foot{margin-top:clamp(6px,1vh,16px)}#qView{min-height:0;overflow-y:auto}}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:clamp(14px,2vw,24px)}
+.brand{font-size:clamp(20px,2.2vw,26px);font-weight:600;letter-spacing:-.01em;margin-right:auto}
+.brand span{color:var(--mute);font-weight:500}
+</style>
+<div id="snow" aria-hidden="true"></div>
+<button id="exitShow" aria-label="Выйти из режима показа" title=""></button>
+<div class="bgdeco garland" aria-hidden="true"></div>
+<div class="bgdeco ground" aria-hidden="true"><svg viewBox="0 0 1440 140" preserveAspectRatio="xMidYMax slice">
+<defs><g id="fir"><path d="M0-96 22-58H12L34-24H20L44 8H-44L-20-24H-34L-12-58H-22Z" fill="#3a4048"/><path d="M0-96 10-79 4-76 0-82-4-76-10-79ZM-34-24H-22L-14-30-6-24H6L14-30 22-24H34L30-20H-30ZM-44 8H-32L-22 1-12 8H0L10 1 20 8H32L44 8 40 12H-40Z" fill="#fff"/><rect x="-5" y="8" width="10" height="14" fill="#2a2e33"/><path d="M-15-68Q0-60 15-70M-26-38Q0-27 26-40M-37-8Q0 5 37-10" stroke="#ff6a13" stroke-width="2" fill="none"/><circle cx="-8" cy="-72" r="3.6" fill="#e5484d"/><circle cx="9" cy="-64" r="3.6" fill="#fff"/><circle cx="-19" cy="-44" r="3.6" fill="#ff6a13"/><circle cx="5" cy="-35" r="3.6" fill="#e5484d"/><circle cx="21" cy="-48" r="3.6" fill="#fff"/><circle cx="-27" cy="-12" r="3.6" fill="#fff"/><circle cx="-7" cy="-3" r="3.6" fill="#ff6a13"/><circle cx="15" cy="-13" r="3.6" fill="#e5484d"/><circle cx="31" cy="-2" r="3.6" fill="#ff6a13"/><path d="M0-108 3-101 10-100 5-95 6-88 0-92-6-88-5-95-10-100-3-101Z" fill="#ffd34d"/></g></defs>
+<g transform="translate(70 112) scale(.9)"><use href="#fir"/></g><g transform="translate(150 118) scale(.6)"><use href="#fir"/></g><g transform="translate(330 120) scale(.75)"><use href="#fir"/></g><g transform="translate(560 122) scale(.55)"><use href="#fir"/></g><g transform="translate(880 122) scale(.6)"><use href="#fir"/></g><g transform="translate(1110 120) scale(.7)"><use href="#fir"/></g><g transform="translate(1250 112) scale(1)"><use href="#fir"/></g><g transform="translate(1340 118) scale(.65)"><use href="#fir"/></g>
+<path d="M0 118C160 96 300 104 460 116S760 128 900 112 1220 96 1440 114V140H0Z" fill="#fff" opacity=".45"/>
+<path d="M0 126C200 110 380 132 560 126S900 108 1080 122 1300 130 1440 120V140H0Z" fill="#fff"/>
+</svg></div>
+<div class="app">
+<header class="top">
+  <div class="brand">Своя игра <span>· Новый год</span></div>
+  <button class="btn dark" id="showBtn" title="Скрыть кнопки ведущего для демонстрации экрана">Режим показа</button>
+  <button class="btn dark" id="setupBtn" title="Настроить спецвопросы">Настройка</button>
+  <button class="btn dark icon" id="homeBtn" title="Домой (Esc)" aria-label="Домой">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>
+  </button>
+</header>
+
+<style>
+#board{flex:1;display:grid;grid-template-columns:minmax(0,1.6fr) repeat(6,minmax(0,1fr));gap:clamp(6px,.8vw,12px);align-content:stretch}
+.theme{display:flex;align-items:center;padding:10px clamp(12px,1.4vw,22px);border-radius:16px;background:var(--soft);color:#000;font-weight:600;font-size:clamp(14px,1.35vw,20px);line-height:1.2;min-height:clamp(64px,10vh,112px)}
+.cell{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--chip);font-weight:700;font-size:clamp(18px,2.4vw,38px);letter-spacing:-.02em;transition:background .15s,color .15s,transform .15s}
+.cell:hover{background:#fff;color:#000;transform:translateY(-2px)}
+.cell.done{background:transparent;border-style:dashed;color:#33373c;pointer-events:none}
+.cell .tag{position:absolute;top:6px;right:8px;font-size:12px;font-weight:700;letter-spacing:0;padding:2px 8px;border-radius:999px;background:var(--hot);color:#000}
+.setup .cell{pointer-events:auto;outline:1px dashed #555}
+.hint{display:none;margin:12px 0 0;color:var(--mute);font-size:15px}
+.setup .hint{display:block}
+.foot{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:16px;color:var(--mute);font-size:14px}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;padding:8px 0;min-height:44px}
+body.show #setupBtn,body.show #showBtn,body.show .foot,body.show .hint{display:none!important}
+#exitShow{display:none;position:fixed;left:8px;bottom:8px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.06);z-index:5;cursor:pointer}
+#exitShow:hover{background:rgba(255,255,255,.25)}
+body.show #exitShow{display:block}
+@media(max-width:760px){#board{grid-template-columns:minmax(0,1fr) repeat(6,minmax(0,1fr))}.theme{grid-column:1/-1;min-height:48px}.cell{min-height:56px;font-size:18px}}
+</style>
+<main id="boardView">
+  <div id="board"></div>
+  <p class="hint">Режим настройки: нажимайте на ячейку, чтобы переключать «обычный → Кот в мешке → Джекпот». Метки видны только здесь, командам их не видно. Нажмите «Готово», когда закончите.</p>
+  <div class="foot"><span id="left"></span><button class="link" id="resetBtn">Начать заново (вернуть все вопросы)</button></div>
+</main>
+
+<style>
+#qView{display:none;flex:1;flex-direction:column}
+.qmeta{color:var(--mute);font-size:clamp(15px,1.4vw,20px)}
+.qmeta b{color:#fff;font-weight:600}
+.qbody{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(16px,2.5vh,32px);text-align:center;padding:clamp(12px,3vh,40px) 0}
+.qtext{max-width:1100px;font-size:clamp(24px,3.2vw,46px);line-height:1.22;font-weight:600;text-wrap:balance;letter-spacing:-.01em}
+.qtext .ask{display:block;margin-top:.5em;color:#fff}
+.qtext .lead{color:#d9dce3;font-weight:500}
+.media img{display:block;max-width:min(100%,1100px);max-height:58vh;border-radius:20px;border:1px solid var(--line)}
+.media video{display:block;max-width:min(100%,1100px);max-height:56vh;border-radius:20px;border:1px solid var(--line);background:#000}
+.ans .avid{display:block;margin:14px auto 0;max-width:100%;max-height:44vh;border-radius:14px;background:#000}
+#qView .qbody{min-height:0}
+@media(min-width:761px){
+#qView .qbody{gap:clamp(8px,1.6vh,24px);padding:clamp(4px,1vh,16px) 0}
+#qView .qtext{font-size:clamp(18px,min(3vw,4.2vh),46px)}
+#qView .media{flex:1 1 0;min-height:0;width:100%;display:flex;justify-content:center}
+#qView .media img{height:100%;max-height:100%;width:auto;max-width:100%;object-fit:contain}
+#qView .ans{flex-shrink:0;padding:clamp(10px,1.6vh,24px) clamp(16px,2.4vw,36px)}
+#qView .ans div{font-size:clamp(20px,min(2.8vw,4vh),40px)}
+#qView .ans .why{font-size:clamp(14px,min(1.3vw,1.9vh),20px);margin-top:clamp(4px,.8vh,12px)}
+#qView .ans small{margin-bottom:2px}
+}
+.qbody.hasvid{justify-content:flex-start;gap:clamp(8px,1.4vh,18px);padding:clamp(4px,1vh,14px) 0}
+.qbody.hasvid .qtext{font-size:clamp(18px,min(2.2vw,3.3vh),34px)}
+.qbody.hasvid .media{flex:1;min-height:0;width:100%;display:flex;justify-content:center}
+.qbody.hasvid .media video{height:100%;max-height:100%;width:auto;max-width:100%;object-fit:contain}
+.qbody.hasvid .ans{flex:1;min-height:0;width:min(1100px,100%);flex-direction:column;padding:clamp(10px,1.4vh,20px) clamp(16px,2vw,32px)}
+.qbody.hasvid .ans div{font-size:clamp(18px,min(2.2vw,3.4vh),34px)}
+.qbody.hasvid .ans .why{font-size:clamp(14px,min(1.2vw,1.9vh),18px);margin-top:6px}
+.qbody.hasvid .ans .avid{flex:1;min-height:0;max-height:none;width:100%;object-fit:contain;margin-top:10px}
+#qView .qbody.hasvid .ans{width:100%;max-width:none;padding:clamp(8px,1.2vh,16px) clamp(12px,1.6vw,24px)}
+#qView .qbody.hasvid .ans .avid{order:-1;margin:0 0 clamp(6px,1vh,12px);border-radius:12px}
+#qView .qbody.hasvid .ans small{font-size:13px;margin:0}
+#qView .qbody.hasvid .ans div{font-size:clamp(16px,min(1.7vw,2.6vh),26px)}
+#qView .qbody.hasvid .ans .why{font-size:clamp(12px,min(1vw,1.6vh),16px);margin-top:4px;max-width:1100px}
+.player{display:flex;align-items:center;gap:16px;width:min(560px,100%);padding:14px;border-radius:20px;background:var(--chip);border:1px solid var(--line)}
+.player .bar{flex:1;height:6px;border-radius:3px;background:#2a2e33;overflow:hidden}
+.player .bar i{display:block;height:100%;width:0;background:#fff}
+.player .t{color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ans{display:none;max-width:1100px;padding:clamp(16px,2vw,28px) clamp(20px,3vw,40px);border-radius:20px;background:#fff;color:#000;text-align:center}
+.ans .why{margin:12px auto 0;max-width:820px;font-size:clamp(16px,1.4vw,20px);font-weight:500;line-height:1.45;color:#3a4048;text-wrap:pretty}
+.ans small{display:block;color:#525b66;font-size:15px;font-weight:600;margin-bottom:4px}
+.ans div{font-size:clamp(22px,2.8vw,40px);font-weight:700;line-height:1.2;text-wrap:balance}
+.qfoot{display:flex;justify-content:flex-end;gap:12px}
+.splash{text-align:center;max-width:900px}
+.splash h2{margin:0 0 12px;font-size:clamp(44px,7vw,96px);line-height:1;font-weight:600;color:var(--hot);letter-spacing:-.02em}
+.splash p{margin:0 auto;font-size:clamp(18px,1.8vw,24px);color:#d9dce3;max-width:760px}
+.bet{display:inline-flex;align-items:center;gap:14px;margin-top:22px;font-size:clamp(18px,1.8vw,24px);color:#fff;font-weight:600}
+.bet input{width:180px;min-height:56px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:#fff;font:700 28px Manrope,sans-serif;text-align:center}
+.timer{margin-top:22px;font-size:clamp(64px,10vw,140px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.timer.end{color:var(--hot);font-size:clamp(44px,6vw,90px)}
+.chev{width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+</style>
+<section id="qView">
+  <div class="qmeta" id="qMeta"></div>
+  <div class="qbody" id="qBody"></div>
+  <div class="qfoot"><button class="btn" id="ansBtn">Ответ <span class="chev"></span></button></div>
+</section>
+</div>
+
+<script>
+{
+const CATS=[
+{n:"Новогодние традиции в мире",q:[
+{q:"В Испании в полночь 31 декабря под бой часов нужно успеть кое-что съесть.",ask:"Что именно?",a:"Виноград",w:"Под каждый из 12 ударов часов съедают по одной виноградине. Каждая приносит удачу на один месяц нового года."},
+{q:"В Латинской Америке сразу после полуночи многие выходят на улицу с пустым чемоданом и обходят с ним вокруг квартала.",ask:"Чего, по поверью, они хотят получить в новом году?",a:"Много путешествий",w:"Прогулка с чемоданом — маленькая «репетиция» будущих поездок. Считается, что кто обошёл квартал с чемоданом, тот весь год будет путешествовать."},
+{q:"В Дании в новогоднюю ночь перед полуночью люди готовятся к особому ритуалу, который связан с мебелью.",ask:"Что именно они должны сделать в полночь?",a:"Спрыгнуть со стула или дивана",w:"Так датчане в буквальном смысле «запрыгивают» в Новый год и оставляют неудачи в старом. Кто забыл прыгнуть, тому, по поверью, не повезёт."},
+{q:"В Колумбии в новогоднюю ночь семьи мастерят большую куклу в человеческий рост, набивают её старой одеждой и соломой, а в полночь сжигают.",ask:"Что символизирует эта кукла?",a:"Уходящий, старый год",w:"Вместе с куклой сжигают всё плохое, что случилось за год. Некоторые семьи даже кладут внутрь записки с тем, что хотят оставить в прошлом."},
+{q:"В Японии в новогоднюю ночь в буддийских храмах 108 раз бьют в большой колокол.",ask:"Что, по поверью, символизирует каждый удар?",a:"Одну из 108 земных страстей (пороков)",w:"В буддизме считается, что у человека 108 земных страстей, например жадность или зависть. С каждым ударом колокола человек очищается от одной из них и встречает Новый год с чистой душой."},
+{q:"В Греции на Рождество над входной дверью вешают один плод. А после полуночи в Новый год его снимают и с силой разбивают о дверь или о порог, чтобы он разлетелся во все стороны.",ask:"Что это за плод?",a:"Гранат",w:"У граната сотни зёрен, и с древних времён он считается символом изобилия и удачи. Чем больше зёрен разлетится по порогу, тем удачнее будет год. А тому, на кого попадёт капля сока, по поверью, повезёт особенно."}]},
+{n:"Поп-культура",q:[
+{q:"В 1931 году компания рисовала для рождественской рекламы Санту в красном костюме. В руках у него был напиток.",ask:"Какой?",a:"Coca-Cola",w:"В 1931 году Coca-Cola заказала художнику Хэддону Сандблому рисунки Санты для рождественской рекламы. Добродушный толстяк в красном костюме из этой рекламы во многом закрепил тот образ Санты, который мы знаем сейчас."},
+{q:"В мультфильме «Холодное сердце» есть снеговик, который мечтает увидеть лето.",ask:"Как его зовут?",a:"Олаф",w:"Олафа оживила магия Эльзы. Он мечтает о жаре и солнце и даже поёт об этом песню «In Summer», не понимая, что летом просто растает."},
+{q:"Послушайте звук из рекламы.",ask:"Реклама чего это была?",a:"M&M's",audio:"audio/pop-300-answer.mp3",w:"Ролик вышел в 1996 году: красный и жёлтый M&M's ночью встречают Санту, и Санта с красным M&M's от удивления падают в обморок, потому что каждый не верил, что другой существует. Эту рекламу до сих пор показывают каждый декабрь."},
+{q:"В первое Рождество в Хогвартсе Гарри находит у кровати подарки. Один из них пришёл без подписи, только с короткой запиской: эта вещь раньше принадлежала его отцу.",ask:"Что это был за подарок?",a:"Мантия-невидимка",w:"Мантию тайно прислал Дамблдор. Раньше она принадлежала отцу Гарри, Джеймсу Поттеру, и потом не раз выручала Гарри и его друзей."},
+{q:"В 1843 году вышла короткая повесть о скупом лондонце, которого в канун Рождества навещают три духа.",ask:"Как называется эта повесть?",a:"«Рождественская песнь» (A Christmas Carol)",w:"Повесть написал Чарльз Диккенс. Скупого старика Скруджа навещают духи прошлого, настоящего и будущего Рождества, и после этой ночи он становится добрым и щедрым."},
+{q:"В 1993 году в телерекламе Coca-Cola появились новые персонажи. В ролике они вместе смотрят на ночное небо, пьют колу и наблюдают за редким природным явлением. С тех пор эти персонажи регулярно появляются в рекламе компании.",ask:"Какие это персонажи?",a:"Белые медведи (полярные медведи)",w:"Ролик назывался «Northern Lights» («Северное сияние»): медведи смотрят на северное сияние, будто в кино, и пьют колу из бутылок. С тех пор белые медведи стали главными зимними героями рекламы Coca-Cola."}]},
+{n:"Угадай фильм по кадру",q:[
+{ask:"Из какого фильма этот кадр?",img:"img/film-100.jpg",a:"«Гринч — похититель Рождества»",w:"Фильм 2000 года с Джимом Керри по книге доктора Сьюза 1957 года. Зелёный ворчун ненавидит Рождество и пытается украсть его у жителей Ктограда."},
+{ask:"Из какого фильма этот кадр?",img:"img/film-200.jpg",a:"«Гарри Поттер и философский камень»",w:"Это Большой зал Хогвартса на Рождество. В первом фильме Гарри впервые встречает Рождество не у Дурслей, а в школе, и получает настоящие подарки."},
+{ask:"Из какого фильма этот кадр?",img:"img/film-400-charlie.jpg",a:"«Чарли и шоколадная фабрика»",w:"Фильм Тима Бёртона 2005 года с Джонни Деппом в роли Вилли Вонки. Бедный мальчик Чарли находит в шоколадке последний из пяти золотых билетов и попадает на волшебную шоколадную фабрику."},
+{ask:"Из какого фильма этот кадр?",img:"img/film-300.jpg",a:"«Один дома 2: Затерянный в Нью-Йорке»",w:"Во второй части Кевин садится не на тот самолёт и оказывается один в Нью-Йорке. Грабители Гарри и Марв снова за ним охотятся, а этот кадр снят в огромном магазине игрушек."},
+{ask:"Из какого фильма этот кадр?",img:"img/film-500-familyman.jpg",a:"«Семьянин»",w:"Фильм 2000 года с Николасом Кейджем. Богатый бизнесмен-одиночка в Рождество просыпается в другой жизни, где он женат на своей бывшей девушке и у них двое детей."},
+{ask:"Из какого фильма этот кадр?",img:"img/film-600.jpg",a:"«Клаус»",w:"Мультфильм 2019 года о ленивом почтальоне Джеспере и одиноком плотнике Клаусе. Это своя версия того, откуда взялся Санта Клаус, и мультфильм номинировали на «Оскар»."}]},
+{n:"Дед Мороз в разных странах",q:[
+{q:"В Альпах, в Австрии и Германии, перед Рождеством по улицам ходят вот такие существа с рогами, в шкурах и с розгами. Они сопровождают святого Николая и пугают непослушных детей.",ask:"Как называют этого персонажа?",img:"img/santa-100.jpg",a:"Крампус",w:"Крампус — получеловек-полукозёл, злой помощник святого Николая. Он приходит в ночь на 5 декабря: святой награждает хороших детей, а Крампус пугает и наказывает непослушных. Сейчас в Альпах устраивают целые шествия ряженых Крампусов."},
+{q:"Во Франции Деда Мороза зовут Пер Ноэль. В некоторых регионах он приходит к детям не один, а вместе со своим спутником Пер Фуэтаром.",ask:"Зачем они ходят вдвоём?",a:"Пер Ноэль дарит подарки послушным детям, а Пер Фуэтар наказывает непослушных",w:"Имя Пер Фуэтар происходит от французского слова fouet — «хлыст». Его изображают мрачным человеком в лохмотьях с хлыстом или розгами: он напоминает детям, что вести себя надо хорошо."},
+{q:"В Исландии нет одного Деда Мороза. Вместо него детей навещают братья-тролли Йоуласвейнары: они спускаются с гор по одному, каждую ночь перед Рождеством, и кладут подарки в ботинок, который дети ставят на подоконник.",ask:"Сколько всего этих братьев?",a:"13",w:"Братья приходят по очереди в 13 ночей перед Сочельником, по одному за ночь. Послушным детям они оставляют в ботинке маленький подарок, а непослушным — гнилую картошку."},
+{q:"В Италии к детям приходят сразу двое: Баббо Натале и фея Бефана. Бефана прилетает на старой метле и приносит послушным детям игрушки и конфеты.",ask:"Что она приносит непослушным?",a:"Угольки",w:"Бефана прилетает в ночь на 6 января, на праздник Крещения. По легенде она живёт в горных пещерах, а непослушным детям вместо сладостей оставляет уголь."},
+{q:"На севере Испании, в Стране Басков, подарки детям приносит Оленцеро. Его изображают крестьянином в берете и с трубкой. Весь год он живёт и работает в горах, а в Сочельник спускается к людям в города и деревни.",ask:"Кем по профессии был Оленцеро?",a:"Угольщиком",w:"Оленцеро весь год жжёт в горах древесный уголь, поэтому его часто рисуют с лицом в саже. В Сочельник он спускается в деревни и оставляет детям подарки."},
+{q:"В Финляндии Деда Мороза зовут Йоулупукки. Он живёт на горе Корватунтури в Лапландии и в Сочельник сам приходит к детям домой, чтобы вручить подарки. Его имя появилось из старой языческой традиции: раньше после Рождества по домам ходил ряженый в мехах и просил остатки праздничной еды.",ask:"Как переводится имя Йоулупукки?",a:"«Рождественский козёл»",w:"Раньше после Рождества по домам ходили ряженые в мехах, с рогами, и выпрашивали угощение. Со временем этот образ превратился в доброго Деда Мороза с подарками, а старое имя осталось."}]},
+{n:"Секрет",secret:true,q:[
+{type:"gift",title:"Подарок от Санты",text:"Сюрприз без вопроса! Команда, открывшая эту ячейку, просто так получает 300 баллов."},
+{type:"grinch",title:"Гринч!",text:"Гринч пробрался в игру. Команда, открывшая эту ячейку, выбирает любую другую команду и забирает у неё 200 баллов."},
+{type:"blitz",title:"Блиц",text:"Команда за 15 секунд называет 5 новогодних или рождественских фильмов. Повторы не считаются. Успели — 200 баллов, не успели — ничего не теряете.",secs:15},
+{type:"bet",q:"Раньше в Германии ёлку украшали настоящими съедобными плодами. Но однажды случился неурожай, и мастера-стеклодувы сделали им стеклянную замену. Так появились первые ёлочные шары.",ask:"Какие плоды они заменили?",a:"Яблоки",w:"Ёлку украшали красными яблоками. Когда в XVIII веке яблок не хватило, стеклодувы выдули круглые стеклянные шары вместо них, и эта замена прижилась по всему миру."},
+{type:"duel",title:"Дуэль",text:"Команда выбирает одного игрока из своей команды и одного игрока из любой другой команды. Отвечают только эти двое: кто первым даст правильный ответ, приносит своей команде 500 баллов, а команда соперника теряет 500.",q:"В четвёртой части «Гарри Поттера» на Рождество в Хогвартсе проходит праздник: ученики приходят парами в парадных мантиях, а открывают его танцем участники Турнира трёх волшебников.",ask:"Как он называется?",a:"Святочный бал",w:"Бал устроили в рамках Турнира трёх волшебников, чтобы подружить учеников Хогвартса с гостями из других школ. Гарри как участник турнира должен был открывать бал первым танцем и долго не мог найти себе пару."},
+{type:"allin",title:"Пан или пропал",text:"Команда ставит половину своих баллов. Верный ответ — эта половина прибавляется, неверный — команда её теряет.",q:"Первые искусственные ёлки появились в Германии в XIX веке, задолго до пластика. Иголки для них делали из того, что было на любой ферме, и красили в зелёный цвет.",ask:"Из чего делали первые искусственные ёлки?",a:"Из гусиных перьев",w:"Немцы вырубали так много елей к Рождеству, что леса начали редеть. Тогда придумали искусственные ёлки: на проволочные ветки крепили гусиные перья, окрашенные в зелёный цвет."}]},
+{n:"Угадай песню",q:[
+{ask:"Угадайте песню",audio:"audio/song-100.mp3",a:"Last Christmas — Wham!",w:"Песня вышла в 1984 году. Тогда она не стала первой в британском чарте, и рождественским номером один стала только в 2023 году, спустя 39 лет."},
+{ask:"Угадайте песню",audio:"audio/song-200.mp3",a:"Снег идёт — Глюк'oZa",w:"Один из самых узнаваемых зимних хитов Глюк'oZы, который каждый год звучит на новогодних вечеринках."},
+{ask:"Угадайте песню",audio:"audio/song-300.mp3",a:"Jingle Bell Rock — Bobby Helms",w:"Песня вышла в 1957 году и стала одной из первых рождественских песен в стиле рок-н-ролл. Её часто путают с «Jingle Bells», но это совсем другая песня."},
+{ask:"Угадайте песню",audio:"audio/song-400.mp3",a:"Happy New Year — ABBA",w:"Песня вышла в 1980 году на альбоме «Super Trouper» и с тех пор звучит почти на каждом новогоднем празднике."},
+{ask:"Угадайте песню",audio:"audio/song-500.mp3",a:"All I Want for Christmas Is You — Mariah Carey",w:"Песня вышла в 1994 году, но на первое место американского чарта Billboard поднялась только в 2019-м, через 25 лет после выхода."},
+{ask:"Угадайте песню",audio:"audio/song-600.mp3",a:"Rockin' Around the Christmas Tree — Brenda Lee",w:"Бренда Ли записала эту песню в 1958 году, когда ей было всего 13 лет. Многие помнят её по фильму «Один дома»."}]},
+{n:"Что было дальше?",q:[
+{ask:"Что было дальше?",video:"video/next-shave-hq.mp4",aVideo:"video/next-shave-answer-hq.mp4",a:"Он закричит от жжения",w:"Лосьон после бритья сильно щиплет кожу. Кевин хлопает себя по щекам и кричит на весь дом. Именно этот кадр с руками на щеках попал на постер фильма и стал его главным символом."},
+{ask:"Что было дальше?",video:"video/next-iron-hq.mp4",aVideo:"video/next-iron-answer-hq.mp4",a:"Сверху ему прямо в лицо прилетит утюг",w:"Кевин заранее привязал к шнурку от лампочки утюг. Когда Марв дёрнул за шнурок, утюг полетел вниз, и у Марва на лице остался красный отпечаток."},
+{ask:"Что было дальше?",video:"video/next-gum-hq.mp4",aVideo:"video/next-gum-answer-hq.mp4",a:"Кевин дал ему на чай жвачку",w:"Вместо денег Кевин кладёт портье в ладонь одну пластинку жвачки."},
+{ask:"Что было дальше?",video:"video/next-pinch2-hq.mp4",aVideo:"video/next-pinch2-answer-hq.mp4",a:"Кевин ущипнул женщину, и она решила, что это сделал один из грабителей",w:"Кевин нарочно ущипнул прохожую. Она развернулась и увидела довольно улыбающегося Марва, поднялся шум, и пока грабители оправдывались, Кевин вырвался и сбежал."},
+{ask:"Что было дальше?",video:"video/next-pigeon-hq.mp4",aVideo:"video/next-pigeon-answer-hq.mp4",a:"Он увидел женщину, сплошь облепленную голубями, и в страхе убежал",w:"Это одинокая «голубиная леди», которая кормит голубей в парке. Сначала Кевин её испугался, но потом они подружились, а в финале она спасла его от грабителей."},
+{ask:"Что было дальше?",video:"video/next-nail3-hq.mp4",aVideo:"video/next-nail3-answer-hq.mp4",a:"Он наступил босой ногой на гвоздь",w:"Кевин заранее вбил в ступеньку гвоздь остриём вверх. Босой Марв наступил на него и с криком скатился вниз по лестнице."}]}
+];
+const VALS=[100,200,300,400,500,600];
+const VSRC=p=>p;
+const DEF_SPECIAL={"0-3":"cat","2-4":"cat","3-5":"jack"};
+const store={get(k,d){try{const v=localStorage.getItem(k+"2");return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k+"2",JSON.stringify(v))}catch(e){}}};
+let played=store.get("si-played",{}),special=store.get("si-special",DEF_SPECIAL),setup=false,cur=null,audio=null,ansShown=false;
+const $=id=>document.getElementById(id);
+const board=$("board"),bv=$("boardView"),qv=$("qView");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TAG={cat:"Кот в мешке",jack:"Джекпот"};
+
+function renderBoard(){
+  board.innerHTML=CATS.map((c,ci)=>`<div class="theme">${esc(c.n)}</div>`+VALS.map((v,qi)=>{const k=ci+"-"+qi,s=special[k];
+    return `<button class="cell${played[k]?" done":""}" data-k="${k}" aria-label="${esc(c.n)}, ${v}">${v}${setup&&s?`<span class="tag">${TAG[s]}</span>`:""}</button>`}).join("")).join("");
+  const n=Object.keys(played).filter(k=>played[k]).length;
+  $("left").textContent=`Осталось вопросов: ${CATS.length*6-n} из ${CATS.length*6}`;
+  bv.classList.toggle("setup",setup);
+  $("setupBtn").textContent=setup?"Готово":"Настройка";
+}
+board.addEventListener("click",e=>{const b=e.target.closest(".cell");if(!b)return;const k=b.dataset.k;
+  if(setup){const order=[undefined,"cat","jack"];const nx=order[(order.indexOf(special[k])+1)%3];if(nx)special[k]=nx;else delete special[k];store.set("si-special",special);renderBoard();return}
+  open(k)});
+
+function stopAudio(){if(audio){audio.pause();audio=null}}
+function playerHTML(id){return `<div class="player"><button class="btn icon" id="${id}" aria-label="Играть">▶</button><div class="bar"><i id="${id}-bar"></i></div><span class="t" id="${id}-t">0:00</span></div>`}
+function bindPlayer(id,src){const btn=$(id),bar=$(id+"-bar"),t=$(id+"-t");const a=new Audio(src);a.preload="auto";
+  const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+  a.addEventListener("timeupdate",()=>{bar.style.width=(a.duration?a.currentTime/a.duration*100:0)+"%";t.textContent=fmt(a.currentTime)});
+  a.addEventListener("ended",()=>{btn.textContent="▶"});
+  btn.addEventListener("click",()=>{if(a.paused){if(audio&&audio!==a)audio.pause();audio=a;a.play().catch(()=>{});btn.textContent="❚❚"}else{a.pause();btn.textContent="▶"}});
+}
+
+function open(k){
+  const [ci,qi]=k.split("-").map(Number);cur={k,ci,qi};ansShown=false;
+  bv.style.display="none";qv.style.display="flex";
+  const s=special[k];const v=VALS[qi]*(s==="jack"?2:1);
+  $("qMeta").innerHTML=`${esc(CATS[ci].n)} · <b>${v}</b>${s?` · ${TAG[s]}`:""}`;
+  if(CATS[ci].secret)return secretOpen(CATS[ci].q[qi]);
+  if(s==="cat")return splash("Кот в мешке!","Команда, открывшая этот вопрос, отдаёт его любой другой команде. Отвечает та команда, которой передали. Стоимость: "+VALS[qi]+".");
+  if(s==="jack")return splash("Джекпот!","Этот вопрос стоит вдвое больше: "+VALS[qi]*2+" вместо "+VALS[qi]+". Отвечает команда, которая его открыла.");
+  showQ();
+}
+let timerId=null;
+function secretOpen(q){
+  $("qMeta").innerHTML="Секрет";
+  if(q.type==="bet")return betSplash();
+  const b=$("ansBtn");
+  if(q.type==="blitz"){
+    $("qBody").innerHTML=`<div class="splash"><h2>${esc(q.title)}</h2><p>${esc(q.text)}</p><div class="timer" id="tm">${q.secs}</div><button class="btn" id="tmGo" style="margin-top:18px">Старт <span class="chev"></span></button></div>`;
+    $("tmGo").addEventListener("click",()=>{clearInterval(timerId);let t=q.secs;$("tm").textContent=t;$("tm").classList.remove("end");timerId=setInterval(()=>{t--;const el=$("tm");if(!el){clearInterval(timerId);return}el.textContent=t;if(t<=0){clearInterval(timerId);el.textContent="Время!";el.classList.add("end")}},1000)});
+    played[cur.k]=1;store.set("si-played",played);b.innerHTML='На табло <span class="chev"></span>';b.dataset.mode="home";return;
+  }
+  if(q.type==="gift"||q.type==="grinch"){
+    $("qBody").innerHTML=`<div class="splash"><h2>${esc(q.title)}</h2><p>${esc(q.text)}</p></div>`;
+    played[cur.k]=1;store.set("si-played",played);b.innerHTML='На табло <span class="chev"></span>';b.dataset.mode="home";return;
+  }
+  splash(q.title,q.text);
+}
+function betSplash(){
+  $("qBody").innerHTML=`<div class="splash"><h2>Ставка вслепую</h2><p>Тема и стоимость вопроса неизвестны. Команда ставит любое количество своих баллов. Верный ответ — плюс ставка, неверный — минус ставка.</p><label class="bet">Ставка <input id="betIn" type="number" min="0" step="100" inputmode="numeric" placeholder="0"></label></div>`;
+  $("qMeta").innerHTML="Секрет · ставка вслепую";
+  $("ansBtn").innerHTML='Показать вопрос <span class="chev"></span>';$("ansBtn").dataset.mode="q";
+  setTimeout(()=>{const i=$("betIn");if(i)i.focus()},50);
+}
+function splash(h,p){$("qBody").innerHTML=`<div class="splash"><h2>${esc(h)}</h2><p>${esc(p)}</p></div>`;$("ansBtn").innerHTML='Показать вопрос <span class="chev"></span>';$("ansBtn").dataset.mode="q"}
+function showQ(){
+  const {ci,qi}=cur,q=CATS[ci].q[qi];
+  if(CATS[ci].secret){const b=$("betIn");$("qMeta").innerHTML=b?`Секрет · ставка: <b>${b.value?Number(b.value):0}</b>`:`Секрет · ${esc(q.title||"")}`}
+  $("qBody").className="qbody"+(q.video?" hasvid":"");
+  $("qBody").innerHTML=`<div class="qtext">${q.q?`<span class="lead">${esc(q.q)}</span>`:""}<span class="ask">${esc(q.ask)}</span></div>`+
+    (q.img?`<div class="media"><img src="${esc(q.img)}" alt="Кадр к вопросу"></div>`:"")+
+    (q.audio?playerHTML("pq"):"")+
+    (q.video?`<div class="media"><video id="qVid" src="${esc(VSRC(q.video))}" controls playsinline preload="auto"></video></div>`:"")+
+    `<div class="ans" id="ans"><small>Правильный ответ</small><div>${esc(q.a)}</div>${q.w?`<p class="why">${esc(q.w)}</p>`:""}${q.aVideo?`<video class="avid" src="${esc(VSRC(q.aVideo))}" controls playsinline preload="auto"></video>`:""}${q.aAudio?`<div style="margin-top:14px;display:flex;justify-content:center">${playerHTML("pa")}</div>`:""}</div>`;
+  if(q.audio)bindPlayer("pq",q.audio);if(q.aAudio)bindPlayer("pa",q.aAudio);
+  $("ansBtn").innerHTML='Ответ <span class="chev"></span>';$("ansBtn").dataset.mode="a";
+  if(q.video){const t=document.querySelector("#qBody .qtext");if(t)t.style.display="none";$("ansBtn").innerHTML='Вопрос <span class="chev"></span>';$("ansBtn").dataset.mode="t"}
+}
+function reveal(){
+  if($("ansBtn").dataset.mode==="q")return showQ();
+  if($("ansBtn").dataset.mode==="t"){const t=document.querySelector("#qBody .qtext");if(t)t.style.display="";const v=$("qVid");if(v)v.pause();$("ansBtn").innerHTML='Ответ <span class="chev"></span>';$("ansBtn").dataset.mode="a";return}
+  if(ansShown)return;ansShown=true;const qvid=$("qVid");if(qvid){qvid.pause();qvid.parentNode.style.display="none";const qt=document.querySelector("#qBody .qtext");if(qt)qt.style.display="none"}$("ans").style.display=$("ans").querySelector(".avid")?"flex":"block";
+  played[cur.k]=1;store.set("si-played",played);
+  $("ansBtn").innerHTML='На табло <span class="chev"></span>';$("ansBtn").dataset.mode="home";
+}
+function home(){stopAudio();clearInterval(timerId);$("qBody").className="qbody";document.querySelectorAll("video").forEach(v=>v.pause());qv.style.display="none";bv.style.display="";cur=null;renderBoard()}
+$("ansBtn").addEventListener("click",()=>{$("ansBtn").dataset.mode==="home"?home():reveal()});
+$("homeBtn").addEventListener("click",home);
+const setShow=on=>{document.body.classList.toggle("show",on);if(on&&setup){setup=false;renderBoard()}};
+$("showBtn").addEventListener("click",()=>setShow(true));
+$("exitShow").addEventListener("click",()=>setShow(false));
+document.addEventListener("keydown",e=>{if(e.shiftKey&&(e.code==="KeyS"))setShow(!document.body.classList.contains("show"))});
+$("setupBtn").addEventListener("click",()=>{if(cur)home();setup=!setup;renderBoard()});
+$("resetBtn").addEventListener("click",()=>{played={};store.set("si-played",played);renderBoard()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")home();else if(cur&&(e.key==="Enter"||e.key===" ")&&e.target.tagName!=="BUTTON"){e.preventDefault();$("ansBtn").click()}});
+
+const snow=$("snow");snow.innerHTML=Array.from({length:50},()=>{const s=2+Math.random()*4;return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;--dx:${(Math.random()*80-40).toFixed(0)}px;animation-duration:${(9+Math.random()*12).toFixed(1)}s;animation-delay:-${(Math.random()*20).toFixed(1)}s"></i>`}).join("")+Array.from({length:22},()=>`<b style="left:${Math.random()*100}%;font-size:${(14+Math.random()*18).toFixed(0)}px;--dx:${(Math.random()*120-60).toFixed(0)}px;animation-duration:${(14+Math.random()*12).toFixed(1)}s;animation-delay:-${(Math.random()*26).toFixed(1)}s">❄︎</b>`).join("");
+renderBoard();
+}
+</script>
+</body>
+</html>
