@@ -217,7 +217,7 @@ function countScene(){let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
   const items=[["🍊",13],["🎄",9],["🎅",6],["🦌",8],["🎁",10],["⭐",7],["🔔",8],["🧦",6],["❄️",9],["🍬",7]];
   const pool=[];items.forEach(([e,n])=>{for(let i=0;i<n;i++)pool.push(e)});
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
-  const C=12,RW=7;return pool.map((e,i)=>{const c=i%C,r=Math.floor(i/C);const x=((c+.5+(R()-.5)*.6)/C*100).toFixed(2),y=((r+.5+(R()-.5)*.5)/RW*100).toFixed(2);
+  const C=12,RW=7;return pool.map((e,i)=>{const c=i%C,r=Math.floor(i/C);const x=(4+(c+.5+(R()-.5)*.6)/C*92).toFixed(2),y=(8+(r+.5+(R()-.5)*.5)/RW*84).toFixed(2);
     return `<span style="left:${x}%;top:${y}%;--r:${Math.round((R()-.5)*50)}deg;--k:${(8+R()*4).toFixed(1)}">${e}</span>`}).join("")}
 
 function renderBoard(){
