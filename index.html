@@ -143,6 +143,8 @@ body.show #exitShow{display:block}
 .cntwrap{position:relative;width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 .cnttime{position:absolute;top:8px;right:16px;font-size:clamp(40px,6vw,80px);font-weight:700;color:var(--hot);font-variant-numeric:tabular-nums;text-shadow:0 2px 12px #000}
 .ans .cnt{width:min(100%,46vh*16/9);margin-top:10px}
+.cntimg{display:block;max-width:100%;max-height:100%;border-radius:20px;border:1px solid var(--line)}
+.cntimg.small{max-height:40vh;margin:10px auto 0;border-radius:12px}
 </style>
 <section id="qView">
   <div class="qmeta" id="qMeta"></div>
@@ -188,7 +190,7 @@ const CATS=[
 {type:"blitz",title:"Блиц",text:"Команда за 15 секунд называет 5 новогодних или рождественских фильмов. Повторы не считаются. Успели — 200 баллов, не успели — ничего не теряете.",secs:15},
 {type:"bet",q:"Раньше в Германии ёлку украшали настоящими съедобными плодами. Но однажды случился неурожай, и мастера-стеклодувы сделали им стеклянную замену. Так появились первые ёлочные шары.",ask:"Какие плоды они заменили?",a:"Яблоки",w:"Ёлку украшали красными яблоками. Когда в XVIII веке яблок не хватило, стеклодувы выдули круглые стеклянные шары вместо них, и эта замена прижилась по всему миру."},
 {type:"duel",title:"Дуэль",text:"Команда выбирает одного игрока из своей команды и одного игрока из любой другой команды. Отвечают только эти двое: кто первым даст правильный ответ, приносит своей команде 500 баллов, а команда соперника теряет 500.",q:"В четвёртой части «Гарри Поттера» на Рождество в Хогвартсе проходит праздник: ученики приходят парами в парадных мантиях, а открывают его танцем участники Турнира трёх волшебников.",ask:"Как он называется?",a:"Святочный бал",w:"Бал устроили в рамках Турнира трёх волшебников, чтобы подружить учеников Хогвартса с гостями из других школ. Гарри как участник турнира должен был открывать бал первым танцем и долго не мог найти себе пару."},
-{type:"count",title:"Сосчитай",text:"Каждая команда выбирает одного самого внимательного игрока. Сейчас на 10 секунд появится картинка с новогодними предметами. Потом она исчезнет, и выбранные игроки ответят на вопрос: каждый сам, без подсказок команды. Самый точный ответ приносит команде 200 баллов.",secs:10,ask:"Сколько на картинке было мандаринов?",a:"17",w:"Среди ёлочных шаров, подарков, оленей, Сант и снежинок пряталось 17 мандаринов. Если никто не назвал точное число, 200 баллов получает команда, чей игрок ответил ближе всех."}]},
+{type:"count",title:"Сосчитай",text:"Каждая команда выбирает одного самого внимательного игрока. Сейчас на 10 секунд появится картинка с новогодними предметами. Потом она исчезнет, и выбранные игроки ответят на вопрос: каждый сам, без подсказок команды. Самый точный ответ приносит команде 200 баллов.",secs:10,ask:"Сколько на картинке было целых мандаринов?",a:"15",w:"На картинке 15 целых мандаринов. Мандариновые дольки, оранжевые ёлочные шары и клубки пряжи не считаются. Если никто не назвал точное число, 200 баллов получает команда, чей игрок ответил ближе всех."}]},
 {n:"Угадай песню",q:[
 {ask:"Угадайте песню",audio:"audio/song-100.mp3",a:"Last Christmas — Wham!",w:"Песня вышла в 1984 году. Тогда она не стала первой в британском чарте, и рождественским номером один стала только в 2023 году, спустя 39 лет."},
 {ask:"Угадайте песню",audio:"audio/song-200.mp3",a:"Снег идёт — Глюк'oZa",w:"Один из самых узнаваемых зимних хитов Глюк'oZы, который каждый год звучит на новогодних вечеринках."},
@@ -213,6 +215,7 @@ const $=id=>document.getElementById(id);
 const board=$("board"),bv=$("boardView"),qv=$("qView");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const TAG={cat:"Кот в мешке",jack:"Джекпот"};
+new Image().src="img/count-mandarins.jpg";
 function countScene(){let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
   const items=[["🍊",17],["🟠",12],["🔴",12],["🟡",10],["🎄",12],["🎅",8],["🦌",10],["🎁",14],["⭐",10],["🔔",12],["🧦",8],["❄️",14],["🍬",10],["🍪",8],["🎀",5]];
   const pool=[];items.forEach(([e,n])=>{for(let i=0;i<n;i++)pool.push(e)});
@@ -260,9 +263,9 @@ function secretOpen(q){
     $("qBody").innerHTML=`<div class="splash"><h2>${esc(q.title)}</h2><p>${esc(q.text)}</p><button class="btn" id="cntGo" style="margin-top:22px">Показать картинку <span class="chev"></span></button></div>`;
     b.style.visibility="hidden";
     $("cntGo").addEventListener("click",()=>{
-      $("qBody").innerHTML=`<div class="cntwrap"><div class="cnt">${countScene()}</div><div class="cnttime" id="cntT">${q.secs}</div></div>`;
+      $("qBody").innerHTML=`<div class="cntwrap"><img class="cntimg" src="img/count-mandarins.jpg" alt=""><div class="cnttime" id="cntT">${q.secs}</div></div>`;
       let t=q.secs;clearInterval(timerId);timerId=setInterval(()=>{t--;const el=$("cntT");if(!el){clearInterval(timerId);return}el.textContent=t;
-        if(t<=0){clearInterval(timerId);$("qBody").innerHTML=`<div class="qtext"><span class="ask">${esc(q.ask)}</span></div><div class="ans" id="ans"><small>Правильный ответ</small><div>${esc(q.a)}</div><p class="why">${esc(q.w)}</p><div class="cnt">${countScene()}</div></div>`;b.style.visibility="";b.innerHTML='Ответ <span class="chev"></span>';b.dataset.mode="a"}},1000);
+        if(t<=0){clearInterval(timerId);$("qBody").innerHTML=`<div class="qtext"><span class="ask">${esc(q.ask)}</span></div><div class="ans" id="ans"><small>Правильный ответ</small><div>${esc(q.a)}</div><p class="why">${esc(q.w)}</p><img class="cntimg small" src="img/count-mandarins.jpg" alt=""></div>`;b.style.visibility="";b.innerHTML='Ответ <span class="chev"></span>';b.dataset.mode="a"}},1000);
     });
     return;
   }
