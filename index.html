@@ -138,6 +138,11 @@ body.show #exitShow{display:block}
 .timer{margin-top:22px;font-size:clamp(64px,10vw,140px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .timer.end{color:var(--hot);font-size:clamp(44px,6vw,90px)}
 .chev{width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.cnt{position:relative;width:min(100%,calc(64vh*16/9));aspect-ratio:16/9;margin:0 auto;border-radius:20px;background:#12161b;border:1px solid var(--line);overflow:hidden;container-type:size}
+.cnt span{position:absolute;transform:translate(-50%,-50%) rotate(var(--r));font-size:calc(var(--k)*1cqh);line-height:1}
+.cntwrap{position:relative;width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.cnttime{position:absolute;top:8px;right:16px;font-size:clamp(40px,6vw,80px);font-weight:700;color:var(--hot);font-variant-numeric:tabular-nums;text-shadow:0 2px 12px #000}
+.ans .cnt{width:min(100%,46vh*16/9);margin-top:10px}
 </style>
 <section id="qView">
   <div class="qmeta" id="qMeta"></div>
@@ -183,7 +188,7 @@ const CATS=[
 {type:"blitz",title:"Блиц",text:"Команда за 15 секунд называет 5 новогодних или рождественских фильмов. Повторы не считаются. Успели — 200 баллов, не успели — ничего не теряете.",secs:15},
 {type:"bet",q:"Раньше в Германии ёлку украшали настоящими съедобными плодами. Но однажды случился неурожай, и мастера-стеклодувы сделали им стеклянную замену. Так появились первые ёлочные шары.",ask:"Какие плоды они заменили?",a:"Яблоки",w:"Ёлку украшали красными яблоками. Когда в XVIII веке яблок не хватило, стеклодувы выдули круглые стеклянные шары вместо них, и эта замена прижилась по всему миру."},
 {type:"duel",title:"Дуэль",text:"Команда выбирает одного игрока из своей команды и одного игрока из любой другой команды. Отвечают только эти двое: кто первым даст правильный ответ, приносит своей команде 500 баллов, а команда соперника теряет 500.",q:"В четвёртой части «Гарри Поттера» на Рождество в Хогвартсе проходит праздник: ученики приходят парами в парадных мантиях, а открывают его танцем участники Турнира трёх волшебников.",ask:"Как он называется?",a:"Святочный бал",w:"Бал устроили в рамках Турнира трёх волшебников, чтобы подружить учеников Хогвартса с гостями из других школ. Гарри как участник турнира должен был открывать бал первым танцем и долго не мог найти себе пару."},
-{type:"allin",title:"Пан или пропал",text:"Команда ставит половину своих баллов. Верный ответ — эта половина прибавляется, неверный — команда её теряет.",q:"Первые искусственные ёлки появились в Германии в XIX веке, задолго до пластика. Иголки для них делали из того, что было на любой ферме, и красили в зелёный цвет.",ask:"Из чего делали первые искусственные ёлки?",a:"Из гусиных перьев",w:"Немцы вырубали так много елей к Рождеству, что леса начали редеть. Тогда придумали искусственные ёлки: на проволочные ветки крепили гусиные перья, окрашенные в зелёный цвет."}]},
+{type:"count",title:"Сосчитай",text:"Сейчас на 10 секунд появится картинка с новогодними предметами. Смотрите внимательно! Потом картинка исчезнет, и каждая команда напишет в чат ответ на вопрос. Самый точный ответ получает 200 баллов.",secs:10,ask:"Сколько на картинке было мандаринов?",a:"13",w:"Среди ёлок, подарков, оленей, Сант и снежинок пряталось 13 мандаринов. Если никто не назвал точное число, 200 баллов получает команда, чей ответ ближе всех."}]},
 {n:"Угадай песню",q:[
 {ask:"Угадайте песню",audio:"audio/song-100.mp3",a:"Last Christmas — Wham!",w:"Песня вышла в 1984 году. Тогда она не стала первой в британском чарте, и рождественским номером один стала только в 2023 году, спустя 39 лет."},
 {ask:"Угадайте песню",audio:"audio/song-200.mp3",a:"Снег идёт — Глюк'oZa",w:"Один из самых узнаваемых зимних хитов Глюк'oZы, который каждый год звучит на новогодних вечеринках."},
@@ -208,6 +213,12 @@ const $=id=>document.getElementById(id);
 const board=$("board"),bv=$("boardView"),qv=$("qView");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const TAG={cat:"Кот в мешке",jack:"Джекпот"};
+function countScene(){let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+  const items=[["🍊",13],["🎄",9],["🎅",6],["🦌",8],["🎁",10],["⭐",7],["🔔",8],["🧦",6],["❄️",9],["🍬",7]];
+  const pool=[];items.forEach(([e,n])=>{for(let i=0;i<n;i++)pool.push(e)});
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const C=12,RW=7;return pool.map((e,i)=>{const c=i%C,r=Math.floor(i/C);const x=((c+.5+(R()-.5)*.6)/C*100).toFixed(2),y=((r+.5+(R()-.5)*.5)/RW*100).toFixed(2);
+    return `<span style="left:${x}%;top:${y}%;--r:${Math.round((R()-.5)*50)}deg;--k:${(8+R()*4).toFixed(1)}">${e}</span>`}).join("")}
 
 function renderBoard(){
   board.innerHTML=CATS.map((c,ci)=>`<div class="theme">${esc(c.n)}</div>`+VALS.map((v,qi)=>{const k=ci+"-"+qi,s=special[k];
@@ -245,6 +256,16 @@ function secretOpen(q){
   $("qMeta").innerHTML="Секрет";
   if(q.type==="bet")return betSplash();
   const b=$("ansBtn");
+  if(q.type==="count"){
+    $("qBody").innerHTML=`<div class="splash"><h2>${esc(q.title)}</h2><p>${esc(q.text)}</p><button class="btn" id="cntGo" style="margin-top:22px">Показать картинку <span class="chev"></span></button></div>`;
+    b.style.visibility="hidden";
+    $("cntGo").addEventListener("click",()=>{
+      $("qBody").innerHTML=`<div class="cntwrap"><div class="cnt">${countScene()}</div><div class="cnttime" id="cntT">${q.secs}</div></div>`;
+      let t=q.secs;clearInterval(timerId);timerId=setInterval(()=>{t--;const el=$("cntT");if(!el){clearInterval(timerId);return}el.textContent=t;
+        if(t<=0){clearInterval(timerId);$("qBody").innerHTML=`<div class="qtext"><span class="ask">${esc(q.ask)}</span></div><div class="ans" id="ans"><small>Правильный ответ</small><div>${esc(q.a)}</div><p class="why">${esc(q.w)}</p><div class="cnt">${countScene()}</div></div>`;b.style.visibility="";b.innerHTML='Ответ <span class="chev"></span>';b.dataset.mode="a"}},1000);
+    });
+    return;
+  }
   if(q.type==="blitz"){
     $("qBody").innerHTML=`<div class="splash"><h2>${esc(q.title)}</h2><p>${esc(q.text)}</p><div class="timer" id="tm">${q.secs}</div><button class="btn" id="tmGo" style="margin-top:18px">Старт <span class="chev"></span></button></div>`;
     $("tmGo").addEventListener("click",()=>{clearInterval(timerId);let t=q.secs;$("tm").textContent=t;$("tm").classList.remove("end");timerId=setInterval(()=>{t--;const el=$("tm");if(!el){clearInterval(timerId);return}el.textContent=t;if(t<=0){clearInterval(timerId);el.textContent="Время!";el.classList.add("end")}},1000)});
@@ -283,7 +304,7 @@ function reveal(){
   played[cur.k]=1;store.set("si-played",played);
   $("ansBtn").innerHTML='На табло <span class="chev"></span>';$("ansBtn").dataset.mode="home";
 }
-function home(){stopAudio();clearInterval(timerId);$("qBody").className="qbody";document.querySelectorAll("video").forEach(v=>v.pause());qv.style.display="none";bv.style.display="";cur=null;renderBoard()}
+function home(){stopAudio();clearInterval(timerId);$("ansBtn").style.visibility="";$("qBody").className="qbody";document.querySelectorAll("video").forEach(v=>v.pause());qv.style.display="none";bv.style.display="";cur=null;renderBoard()}
 $("ansBtn").addEventListener("click",()=>{$("ansBtn").dataset.mode==="home"?home():reveal()});
 $("homeBtn").addEventListener("click",home);
 const setShow=on=>{document.body.classList.toggle("show",on);if(on&&setup){setup=false;renderBoard()}};
