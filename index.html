@@ -97,6 +97,7 @@ body.show #exitShow{display:block}
 .media img{display:block;max-width:min(100%,1100px);max-height:58vh;border-radius:20px;border:1px solid var(--line)}
 .media video{display:block;max-width:min(100%,1100px);max-height:56vh;border-radius:20px;border:1px solid var(--line);background:#000}
 .ans .avid{display:block;margin:14px auto 0;max-width:100%;max-height:44vh;border-radius:14px;background:#000}
+.ans .aimg{display:block;margin:12px auto 0;max-width:100%;max-height:40vh;border-radius:14px}
 #qView .qbody{min-height:0}
 @media(min-width:761px){
 #qView .qbody{gap:clamp(8px,1.6vh,24px);padding:clamp(4px,1vh,16px) 0}
@@ -169,7 +170,7 @@ const CATS=[
 {q:"Послушайте звук из рекламы.",ask:"Реклама чего это была?",a:"M&M's",audio:"audio/pop-300-answer.mp3",w:"Ролик вышел в 1996 году: красный и жёлтый M&M's ночью встречают Санту, и Санта с красным M&M's от удивления падают в обморок, потому что каждый не верил, что другой существует. Эту рекламу до сих пор показывают каждый декабрь."},
 {q:"В первое Рождество в Хогвартсе Гарри находит у кровати подарки. Один из них пришёл без подписи, только с короткой запиской: эта вещь раньше принадлежала его отцу.",ask:"Что это был за подарок?",a:"Мантия-невидимка",w:"Мантию тайно прислал Дамблдор. Раньше она принадлежала отцу Гарри, Джеймсу Поттеру, и потом не раз выручала Гарри и его друзей."},
 {q:"В 1843 году вышла короткая повесть о скупом лондонце, которого в канун Рождества навещают три духа.",ask:"Как называется эта повесть?",a:"«Рождественская песнь» (A Christmas Carol)",w:"Повесть написал Чарльз Диккенс. Скупого старика Скруджа навещают духи прошлого, настоящего и будущего Рождества, и после этой ночи он становится добрым и щедрым."},
-{q:"В канун Рождества Кевин один дома сам накрывает себе праздничный ужин: тарелка, приборы, стакан молока. Перед едой он даже читает молитву, благодаря за свой ужин.",ask:"Что Кевин приготовил себе на ужин?",a:"Макароны с сыром из микроволновки",w:"В молитве Кевин благодарит за «очень питательный ужин из макарон с сыром для микроволновки и за людей, которые продали его со скидкой». Поесть он так и не успел: в этот вечер в дом полезли грабители, и Кевину пришлось включать свои ловушки."}]},
+{q:"В канун Рождества Кевин один дома сам накрывает себе праздничный ужин: тарелка, приборы, стакан молока. Перед едой он даже читает молитву, благодаря за свой ужин.",ask:"Что Кевин приготовил себе на ужин?",a:"Макароны с сыром из микроволновки",aImg:"img/pop-600-answer.jpg",w:"В молитве Кевин благодарит за «очень питательный ужин из макарон с сыром для микроволновки и за людей, которые продали его со скидкой». Поесть он так и не успел: в этот вечер в дом полезли грабители, и Кевину пришлось включать свои ловушки."}]},
 {n:"Угадай фильм по кадру",q:[
 {ask:"Из какого фильма этот кадр?",img:"img/film-100.jpg",a:"«Гринч — похититель Рождества»",w:"Фильм 2000 года с Джимом Керри по книге доктора Сьюза 1957 года. Зелёный ворчун ненавидит Рождество и пытается украсть его у жителей Ктограда."},
 {ask:"Из какого фильма этот кадр?",img:"img/film-200.jpg",a:"«Гарри Поттер и философский камень»",w:"Это Большой зал Хогвартса на Рождество. В первом фильме Гарри впервые встречает Рождество не у Дурслей, а в школе, и получает настоящие подарки."},
@@ -295,7 +296,7 @@ function showQ(){
     (q.img?`<div class="media"><img src="${esc(q.img)}" alt="Кадр к вопросу"></div>`:"")+
     (q.audio?playerHTML("pq"):"")+
     (q.video?`<div class="media"><video id="qVid" src="${esc(VSRC(q.video))}" controls playsinline preload="auto"></video></div>`:"")+
-    `<div class="ans" id="ans"><small>Правильный ответ</small><div>${esc(q.a)}</div>${q.w?`<p class="why">${esc(q.w)}</p>`:""}${q.aVideo?`<video class="avid" src="${esc(VSRC(q.aVideo))}" controls playsinline preload="auto"></video>`:""}${q.aAudio?`<div style="margin-top:14px;display:flex;justify-content:center">${playerHTML("pa")}</div>`:""}</div>`;
+    `<div class="ans" id="ans"><small>Правильный ответ</small><div>${esc(q.a)}</div>${q.w?`<p class="why">${esc(q.w)}</p>`:""}${q.aImg?`<img class="aimg" src="${esc(q.aImg)}" alt="">`:""}${q.aVideo?`<video class="avid" src="${esc(VSRC(q.aVideo))}" controls playsinline preload="auto"></video>`:""}${q.aAudio?`<div style="margin-top:14px;display:flex;justify-content:center">${playerHTML("pa")}</div>`:""}</div>`;
   if(q.audio)bindPlayer("pq",q.audio);if(q.aAudio)bindPlayer("pa",q.aAudio);
   $("ansBtn").innerHTML='Ответ <span class="chev"></span>';$("ansBtn").dataset.mode="a";
   if(q.video){const t=document.querySelector("#qBody .qtext");if(t)t.style.display="none";$("ansBtn").innerHTML='Вопрос <span class="chev"></span>';$("ansBtn").dataset.mode="t"}
