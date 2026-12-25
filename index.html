@@ -97,7 +97,7 @@ body.show #exitShow{display:block}
 .media img{display:block;max-width:min(100%,1100px);max-height:58vh;border-radius:20px;border:1px solid var(--line)}
 .media video{display:block;max-width:min(100%,1100px);max-height:56vh;border-radius:20px;border:1px solid var(--line);background:#000}
 .ans .avid{display:block;margin:14px auto 0;max-width:100%;max-height:44vh;border-radius:14px;background:#000}
-.ans .aimg{display:block;margin:12px auto 0;max-width:100%;max-height:40vh;border-radius:14px}
+.ans .aimg{display:block;margin:12px auto 0;max-width:100%;max-height:52vh;border-radius:14px}
 #qView .qbody{min-height:0}
 @media(min-width:761px){
 #qView .qbody{gap:clamp(8px,1.6vh,24px);padding:clamp(4px,1vh,16px) 0}
@@ -304,7 +304,7 @@ function showQ(){
 function reveal(){
   if($("ansBtn").dataset.mode==="q")return showQ();
   if($("ansBtn").dataset.mode==="t"){const t=document.querySelector("#qBody .qtext");if(t)t.style.display="";const v=$("qVid");if(v)v.pause();$("ansBtn").innerHTML='Ответ <span class="chev"></span>';$("ansBtn").dataset.mode="a";return}
-  if(ansShown)return;ansShown=true;const qvid=$("qVid");if(qvid){qvid.pause();qvid.parentNode.style.display="none";const qt=document.querySelector("#qBody .qtext");if(qt)qt.style.display="none"}$("ans").style.display=$("ans").querySelector(".avid")?"flex":"block";
+  if(ansShown)return;ansShown=true;const qvid=$("qVid");if(qvid){qvid.pause();qvid.parentNode.style.display="none";const qt=document.querySelector("#qBody .qtext");if(qt)qt.style.display="none"}$("ans").style.display=$("ans").querySelector(".avid")?"flex":"block";{const qt2=document.querySelector("#qBody .qtext");if(qt2)qt2.style.display="none"}
   played[cur.k]=1;store.set("si-played",played);
   $("ansBtn").innerHTML='На табло <span class="chev"></span>';$("ansBtn").dataset.mode="home";
 }
